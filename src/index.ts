@@ -19,11 +19,11 @@ async function startUp() {
         process.exit(1);
     }
 }
-(async () => {
+
+export async function createApp() {
     await startUp();
 
     const app = fastify().withTypeProvider<TypeBoxTypeProvider>();
-    const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
     app.register(cors);
 
     app.addHook('preSerialization', async (request, reply, payload: Record<string, unknown>) => {
@@ -35,26 +35,22 @@ async function startUp() {
     });
 
     interface FastifyError extends Error {
-    statusCode?: number;
-    status?: number;
-    error?: string;
-}
+        statusCode?: number;
+        status?: number;
+        error?: string;
+    }
 
-app.setErrorHandler((error: FastifyError, request, reply) => {
+    app.setErrorHandler((error: FastifyError, request, reply) => {
         const statusCode = error.statusCode ?? error.status ?? 500;
         if (400 <= statusCode && statusCode < 500) {
-            // Client error
-            reply.status(statusCode).send({
-                error: error.message || error.error || error.toString() || "Client error"
-            });
+            reply.status(statusCode).send({ error: error.message || error.error || error.toString() || "Client error" });
         } else {
-            // Server error
             console.error("Unhandled error:", error);
             reply.status(500).send({ error: "Internal server error" });
         }
     });
 
-    app.post("/",{
+    app.post("/", {
         schema: {
             body: schemas.RunCodeBodySchema,
             response: {
@@ -69,16 +65,12 @@ app.setErrorHandler((error: FastifyError, request, reply) => {
     });
 
     app.get('/list', {
-        schema: { response: {
-            200: schemas.ListResponseSchema,
-            500: schemas.ErrorResponseSchema,
-        }}
+        schema: { response: { 200: schemas.ListResponseSchema, 500: schemas.ErrorResponseSchema } },
     }, (request, reply) => {
         let listBody: { [language: string]: { info: string } } = {};
-        for(const language of supportedLanguages) {
+        for (const language of supportedLanguages) {
             listBody[language] = { info: info(language) };
         }
-
         return {
             supportedLanguages: listBody,
             version: config.version,
@@ -97,40 +89,46 @@ app.setErrorHandler((error: FastifyError, request, reply) => {
         };
     });
 
-    try {
-        await app.listen({port, host: '0.0.0.0'});
-        if(config.version < 1) console.warn("Warning: This is an in development version of the API. Please report any issues you find.");
-        console.log(`API running at http://localhost:${port}\n`);
-    } catch (err) {
-        console.error(err);
-        process.exit(1);
-    }
+    return app;
+}
 
-    let isShuttingDown = false;
-    async function gracefulShutdown(signal: string) {
-        // Guard against multiple concurrent shutdowns
-        if (isShuttingDown) {
-            console.log('Shutdown already in progress, ignoring signal');
-            return;
-        }
-        isShuttingDown = true;
-
-        // Remove signal handlers to prevent re-triggering
-        process.removeAllListeners('SIGINT');
-        process.removeAllListeners('SIGTERM');
-
-        console.log(`\nReceived ${signal}, shutting down gracefully...`);
-
+if (process.env.NODE_ENV !== 'test') {
+    (async () => {
+        const app = await createApp();
+        const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
         try {
-            await app.close();
-            console.log("Http server closed.");
-            console.log('Proceeding with exit...');
-            process.exit(0);
+            await app.listen({ port, host: '0.0.0.0' });
+            if (config.version < 1) console.warn("Warning: This is an in development version of the API. Please report any issues you find.");
+            console.log(`API running at http://localhost:${port}\n`);
         } catch (err) {
-            console.error('Error during graceful shutdown:', err);
+            console.error(err);
             process.exit(1);
         }
-    }
-    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
-    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
-})();
+
+        let isShuttingDown = false;
+        async function gracefulShutdown(signal: string) {
+            if (isShuttingDown) {
+                console.log('Shutdown already in progress, ignoring signal');
+                return;
+            }
+            isShuttingDown = true;
+
+            process.removeAllListeners('SIGINT');
+            process.removeAllListeners('SIGTERM');
+
+            console.log(`\nReceived ${signal}, shutting down gracefully...`);
+
+            try {
+                await app.close();
+                console.log("Http server closed.");
+                console.log('Proceeding with exit...');
+                process.exit(0);
+            } catch (err) {
+                console.error('Error during graceful shutdown:', err);
+                process.exit(1);
+            }
+        }
+        process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+        process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+    })();
+}
