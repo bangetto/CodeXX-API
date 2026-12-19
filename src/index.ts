@@ -5,22 +5,16 @@ import { runCode } from "./run-code";
 import { supportedLanguages } from "./run-code/instructions";
 import info, { initInfo } from "./run-code/info";
 import config from "./utils/config";
-import { initializeContainerPool, cleanupContainerPool } from "./run-code/containerPoolManager";
-import { ensureContainerProviderReady } from "./utils/containerProviderManager";
 import * as schemas from "./utils/schemas";
 
 async function startUp() {
     try {
         console.log("Starting up the CodeXX API...");
-        await ensureContainerProviderReady();
-        await initializeContainerPool();
         await initInfo();
     } catch (error) {
         console.error(`Fatal startup error: ${(error as Error).message || error}`);
         console.info("\nEnsure that you configured everything correctly, if you are unsure, please visit the wiki: https://github.com/bangetto/CodeXX-API/wiki");
         console.info("If you are still having issues, please open an issue on GitHub: https://github.com/bangetto/CodeXX-API/issues");
-        console.error("\nCleaning up container pool before exiting...");
-        await cleanupContainerPool();
         console.error("Exiting...");
         process.exit(1);
     }
@@ -109,7 +103,6 @@ app.setErrorHandler((error: FastifyError, request, reply) => {
         console.log(`API running at http://localhost:${port}\n`);
     } catch (err) {
         console.error(err);
-        await cleanupContainerPool();
         process.exit(1);
     }
 
@@ -127,29 +120,14 @@ app.setErrorHandler((error: FastifyError, request, reply) => {
         process.removeAllListeners('SIGTERM');
 
         console.log(`\nReceived ${signal}, shutting down gracefully...`);
-        const forceExitTimer = setTimeout(() => {
-            console.error('Could not close connections in time, forcefully shutting down');
-            cleanupContainerPool().then(() => {
-                console.error('Forced container pool cleanup finished.');
-                process.exit(1);
-            }).catch(err => {
-                console.error('Error during forced container pool cleanup:', err);
-                process.exit(1);
-            });
-        }, 30000);
+
         try {
             await app.close();
             console.log("Http server closed.");
-            await cleanupContainerPool();
             console.log('Proceeding with exit...');
-            clearTimeout(forceExitTimer);
             process.exit(0);
         } catch (err) {
             console.error('Error during graceful shutdown:', err);
-            clearTimeout(forceExitTimer);
-            await cleanupContainerPool().catch(err => {
-                console.error('Error during forced container pool cleanup:', err);
-            });
             process.exit(1);
         }
     }

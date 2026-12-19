@@ -4,9 +4,8 @@
   "description": "",
   "main": "src/index.ts",
   "scripts": {
-    "build": "npm run build:ts && npm run build:images",
+    "build": "npm run build:ts",
     "build:ts": "tsc",
-    "build:images": "tsx src/dev/build.ts",
     "start": "node dist/index.js",
     "dev": "tsx --watch ./src/index.ts --tsconfig ./tsconfig.json",
     "test": "echo \"Error: no test specified\" && exit 1"

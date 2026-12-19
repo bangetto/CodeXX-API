@@ -26,17 +26,7 @@ This endpoint allows you to execute your script and fetch output results.
 
 ### What are the languages that are supported for execution?
 
-Currently only C++ and Python3 are supported out of the box. However, the system is designed to be extensible - users can easily add their own languages by setting up a Docker image and updating `config.json`.
-<details>
-<summary>Adding new languages</summary>
-
-To add a new language:
-
-1. Create a Dockerfile based on the existing images
-2. Add the language configuration to `config.json`
-3. Build the image with `npm run build:images`
-
-</details>
+Currently only C++ and Python3 are supported out of the box. However, the system is designed to be extensible - users can easily add their own languages by updating `config.json`.
 
 ### NodeJS Example to Execute API Call?
 
@@ -136,7 +126,6 @@ This endpoint returns server uptime and version information.
 #### Prerequisites
 
 - Node.js
-- Docker or Podman
 
 #### Installation
 
@@ -144,12 +133,8 @@ This endpoint returns server uptime and version information.
 # Install dependencies
 npm install
 
-# Build TypeScript and Docker images
+# Build TypeScript
 npm run build
-
-# Or run separately:
-npm run build:ts      # Compile TypeScript
-npm run build:images # Build Docker/Podman images
 ```
 
 #### Running
