@@ -1,17 +1,15 @@
 import { exec as execCB } from "child_process";
 import util from "util";
+import config from "../utils/config";
+import { commandMap } from "./instructions";
 
 const exec = util.promisify(execCB);
 let info: { [language: string]: string } = {};
 
 async function getCompilerInfo(language: string): Promise<string> {
-    try {
-        const whichRes = await exec(`command -v ${language === "cpp" ? "g++" : "python3"} || true`);
-        const binary = whichRes.stdout.trim();
-        if (!binary) {
-            return `${language} compiler not found on host`;
-        }
-        const versionRes = await exec(`${binary} --version`);
+  try {
+      const { compilerInfoCommand } = commandMap('', language);
+        const versionRes = await exec(compilerInfoCommand);
         return versionRes.stdout.trim() || versionRes.stderr.trim();
     } catch (err) {
         return `Failed to get info for ${language}: ${err}`;
@@ -20,7 +18,7 @@ async function getCompilerInfo(language: string): Promise<string> {
 
 export async function initInfo() {
     console.log("Initializing language info...");
-    const languages = ["cpp", "python"];
+    const languages = Object.keys(config.instructions);
 
     const promises = languages.map(language => getCompilerInfo(language));
 
