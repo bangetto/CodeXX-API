@@ -2,6 +2,7 @@
   "name": "codexx-api",
   "version": "0.2",
   "description": "",
+  "type": "module",
   "main": "src/index.ts",
   "scripts": {
     "build": "npm run build:ts",

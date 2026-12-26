@@ -51,7 +51,7 @@ const statusDataSchema = Type.Object({
     version: Type.Number(),
 });
 export const SuccessResponseSchema = Type.Intersect([SuccessDataSchema,BaseResponseSchema]);
-export const ErrorResponseSchema = Type.Intersect([ErrorDataSchema, BaseResponseSchema]); 
+export const ErrorResponseSchema = Type.Intersect([ErrorDataSchema, BaseResponseSchema]);
 export const RunCodeErrorResponseSchema = Type.Intersect([RunCodeErrorDataSchema, BaseResponseSchema]);
 export const ListResponseSchema = Type.Intersect([listDataSchema, BaseResponseSchema]);
 export const statusResponseSchema = Type.Intersect([statusDataSchema, BaseResponseSchema]);

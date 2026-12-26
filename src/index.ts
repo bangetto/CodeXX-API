@@ -1,11 +1,11 @@
 import fastify from "fastify";
 import cors from "@fastify/cors";
 import { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
-import { runCode } from "./run-code";
-import { supportedLanguages } from "./run-code/instructions";
-import info, { initInfo } from "./run-code/info";
-import config from "./utils/config";
-import * as schemas from "./utils/schemas";
+import { runCode } from "./run-code/index.ts";
+import { supportedLanguages } from "./run-code/instructions.ts";
+import info, { initInfo } from "./run-code/info.ts";
+import config from "./utils/config.ts";
+import * as schemas from "./utils/schemas.ts";
 
 async function startUp() {
     try {

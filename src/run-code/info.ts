@@ -1,7 +1,7 @@
 import { exec as execCB } from "child_process";
 import util from "util";
-import config from "../utils/config";
-import { commandMap } from "./instructions";
+import config from "../utils/config.ts";
+import { commandMap } from "./instructions.ts";
 
 const exec = util.promisify(execCB);
 let info: { [language: string]: string } = {};

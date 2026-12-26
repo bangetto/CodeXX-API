@@ -1,4 +1,4 @@
-import configData from './../../config.json';
+import configData from './../../config.json' with { type: 'json' };
 
 export interface Instruction {
     compileCodeCommand?: string;

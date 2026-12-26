@@ -1,6 +1,8 @@
-import { commandMap, supportedLanguages } from "./instructions";
+import { commandMap, supportedLanguages } from "./instructions.ts";
 import { v4 as getUUID } from "uuid";
-import { RunCodeError, RunCodeRequest, SuccessResponse } from "../utils/schemas";
+import { RunCodeError, RunCodeRequest, SuccessResponse } from "../utils/schemas.ts";
+import { runSandbox } from "../sandbox/index.ts";
+import getInfo from "./info.ts";
 
 export async function runCode({ language, code, files, input, tests = [], mode = "runAll" }: RunCodeRequest): Promise<SuccessResponse | RunCodeError> {
     if (!supportedLanguages.includes(language)) {
