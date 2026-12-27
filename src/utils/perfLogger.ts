@@ -4,7 +4,6 @@ const perfDurations = new Map<string, number>();
 // Column widths for aligned output - adjust these as needed
 const COLUMN_WIDTHS = {
     total: 12,           // "total=" (6) + max "999ms" (4) = 10, pad to 12
-    containerSetup: 20,  // "containerSetup=" (15) + max "999ms" (4) = 19, pad to 20
     compile: 13,        // "compile=" (7) + max "999ms" (4) = 11, pad to 13
     execute: 13,         // "execute=" (7) + max "999ms" (4) = 11, pad to 13
     cleanup: 13,         // "cleanup=" (7) + max "999ms" (4) = 11, pad to 13
