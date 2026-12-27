@@ -31,22 +31,19 @@ export function perfEnd(id: string): void {
 export function flushPerfLogs(jobID: string): string {
     const totalKey = `job-${jobID}-TOTAL`;
     const totalCleanupKey = `job-${jobID}-TOTAL-with-cleanup`;
-    const containerSetupKey = `job-${jobID}-containerSetup`;
     const compileKey = `job-${jobID}-compile`;
     const executeKey = `job-${jobID}-execute`;
     const cleanupKey = `job-${jobID}-cleanup`;
 
     const total = perfDurations.get(totalKey);
     const totalWithCleanup = perfDurations.get(totalCleanupKey);
-    const containerSetup = perfDurations.get(containerSetupKey);
     const compile = perfDurations.get(compileKey);
     const execute = perfDurations.get(executeKey);
     const cleanup = perfDurations.get(cleanupKey);
 
     const parts: string[] = [];
-    
+
     if (total !== undefined) parts.push(formatTiming('total', total, COLUMN_WIDTHS.total));
-    if (containerSetup !== undefined) parts.push(formatTiming('containerSetup', containerSetup, COLUMN_WIDTHS.containerSetup));
     if (compile !== undefined) parts.push(formatTiming('compile', compile, COLUMN_WIDTHS.compile));
     if (execute !== undefined) parts.push(formatTiming('execute', execute, COLUMN_WIDTHS.execute));
     if (cleanup !== undefined) parts.push(formatTiming('cleanup', cleanup, COLUMN_WIDTHS.cleanup));
