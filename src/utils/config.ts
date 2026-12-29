@@ -1,52 +1,53 @@
-import configData from './../../config.json';
+import configData from './../../config.json' with { type: 'json' };
 
 export interface Instruction {
-    preWarmCount?: number;
     compileCodeCommand?: string;
     compilationArgs?: string[];
     executeCodeCommand: string;
     executionArgs?: string[];
     compilerInfoCommand: string;
-    image?: string;
 }
 
-export interface ResourceLimit {
-    memory: number;
-    pids: number;
+export interface Limits {
+    compileTimeoutMs: number;
+    execTimeoutMs: number;
+    concurrency: number;
+    maxSourceBytes: number;
+    maxOutputLength: number;
+    maxPids: number;
+    maxTests: number;
+    maxInputLength: number;
+    maxMemoryBytes: number;
+    maxDiskBytes: number;
 }
 
-export interface ContainerLimits {
-  default: ResourceLimit;
-}
+export type SupportedLanguage = keyof typeof configData.instructions;
 
 export interface Config {
     version: number;
-    instructions: {
-        [language: string]: Instruction;
-    };
-    containerProvider: string;
-    containerProviderStartupCommand?: string;
-    containerLimits?: ContainerLimits;
+    instructions: Record<SupportedLanguage, Instruction>;
+    limits: Limits;
 }
 
-/** The configuration object loaded from the config.json file. */
-const config: Config = configData;
+const defaultLimits: Limits = {
+    compileTimeoutMs: 30000,
+    execTimeoutMs: 15000,
+    concurrency: 4,
+    maxSourceBytes: 65536,
+    maxOutputLength: 1048576,
+    maxPids: 64,
+    maxTests: 64,
+    maxInputLength: 65536,
+    maxMemoryBytes: 268435456, // 256 MiB
+    maxDiskBytes: 67108864, // 64 MiB
+};
 
-export function getDefaultLimits(): ResourceLimit {
-    return {
-        memory: config.containerLimits?.default?.memory ?? 256,
-        pids: config.containerLimits?.default?.pids ?? 64
-    };
-}
+const providedLimits = (configData as { limits?: Partial<Limits> }).limits ?? {};
 
-/** Resolves the resource limits for the container.
-*
-* *Currently, the default limits are returned. This function is kept for future per-request limits.*
- *
- * @returns The resolved resource limits.
- */
-export function resolveLimits(): ResourceLimit {
-  return getDefaultLimits();
-}
+const config: Config = {
+    version: configData.version,
+    instructions: configData.instructions,
+    limits: { ...defaultLimits, ...providedLimits },
+};
 
 export default config;

@@ -1,4 +1,4 @@
-import config from "../utils/config";
+import config, { type SupportedLanguage } from "../utils/config.ts";
 
 export interface CommandMapResult {
     compileCodeCommand?: string;
@@ -13,7 +13,7 @@ export interface CommandMapResult {
  * @param language
  * @returns The compilation and execution commands and arguments for the given language.
  */
-export function commandMap(jobID: string, language: string): CommandMapResult {
+export function commandMap(jobID: string, language: SupportedLanguage): CommandMapResult {
     const instr = config.instructions[language];
     if (!instr) throw new Error(`Unsupported language: ${language}`);
 
@@ -30,4 +30,4 @@ export function commandMap(jobID: string, language: string): CommandMapResult {
     };
 }
 
-export const supportedLanguages = Object.keys(config.instructions);
+export const supportedLanguages = Object.keys(config.instructions) as SupportedLanguage[];

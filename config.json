@@ -1,28 +1,23 @@
 {
   "version": 0.2,
+  "limits": {
+    "maxPids": 64,
+    "maxTests": 64,
+    "maxInputLength": 65536,
+    "maxMemoryBytes": 268435456,
+    "maxDiskBytes": 67108864
+  },
   "instructions": {
     "cpp": {
-      "preWarmCount": 3,
-      "image": "codexx-cpp:latest",
       "compileCodeCommand": "g++",
       "compilationArgs": ["main.cpp", "-o", "main.exe", "-O2"],
       "executeCodeCommand": "./main.exe",
       "compilerInfoCommand": "g++ --version"
     },
     "python": {
-      "preWarmCount": 3,
-      "image": "codexx-python:latest",
       "executeCodeCommand": "python3",
       "executionArgs": ["main.py"],
       "compilerInfoCommand": "python3 --version"
     }
-  },
-  "containerLimits": {
-    "default": {
-      "memory": 256,
-      "pids": 64
-    }
-  },
-  "containerProvider": "podman",
-  "containerProviderStartupCommand": "podman machine start"
+  }
 }
