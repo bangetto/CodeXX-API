@@ -4,13 +4,8 @@ import { RunCodeError, RunCodeRequest, SuccessResponse } from "../utils/schemas.
 import { runSandbox } from "../sandbox/index.ts";
 import getInfo from "./info.ts";
 
-export async function runCode({ language, code, files, input, tests = [], mode = "runAll" }: RunCodeRequest): Promise<SuccessResponse | RunCodeError> {
-    if (!supportedLanguages.includes(language)) {
-        throw {
-            status: 400,
-            error: `Entered language is not supported. The languages currently supported are: ${supportedLanguages.join(', ')}.`
-        };
-    }
+export async function runCode(request: RunCodeRequest): Promise<SuccessResponse | RunCodeError> {
+    const { language, code, files } = request;
 
     const codeFiles = files || (code ? { [`main.${language}`]: code } : undefined);
     if (!codeFiles) {
