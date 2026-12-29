@@ -8,7 +8,7 @@ const COLUMN_WIDTHS = {
     execute: 13,         // "execute=" (7) + max "999ms" (4) = 11, pad to 13
     cleanup: 13,         // "cleanup=" (7) + max "999ms" (4) = 11, pad to 13
     totalCleanup: 20     // "total+cleanup=" (15) + max "999ms" (4) = 19, pad to 20
-};
+} as const;
 
 function formatTiming(label: string, value: number | undefined, width: number): string {
     if (value === undefined) return '';
